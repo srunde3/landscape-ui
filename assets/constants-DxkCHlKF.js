@@ -1,0 +1,1 @@
+import{j as s,q as e}from"./index-Cz80gk2H.js";const t={accessor:"title",id:"title",Header:s.jsxs("div",{className:e.header,children:["Title",s.jsx("span",{className:"u-text--muted",children:"Name"})]})};export{t as L};
