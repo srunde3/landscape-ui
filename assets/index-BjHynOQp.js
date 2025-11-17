@@ -1,1 +1,0 @@
-import{j as e}from"./index-C75MAfrq.js";import{A as t}from"./AuthTemplate-JjG8bABo.js";import{A as i}from"./AvailableProviderList-BbbIC-ZO.js";const s=()=>e.jsx(t,{title:"Sign in to Landscape",children:e.jsx(i,{isStandaloneOidcEnabled:!1,isUbuntuOneEnabled:!0,oidcProviders:[]})});export{s as default};

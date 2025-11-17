@@ -1,0 +1,1 @@
+import{s as c,t as o,v as u}from"./index-Doj6ts8c.js";const i=()=>{const e=c(),s=o(),{isPending:n,mutateAsync:t}=u({mutationFn:async a=>e.get("RemoveComputers",{params:a}),onSuccess:async()=>s.invalidateQueries({queryKey:["instances"]})});return{removeInstancesFromLandscape:t,isRemovingInstancesFromLandscape:n}};export{i as u};
