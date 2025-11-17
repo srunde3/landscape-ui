@@ -1,0 +1,1 @@
+import{j as r,a as s,U as o}from"./index-DyGMpVga.js";import{U as t,a as e}from"./UbuntuProList-DYBi9QcZ.js";const x=({instance:u})=>u.ubuntu_pro_info?.result==="success"?r.jsxs(r.Fragment,{children:[r.jsx(s,{instance:u}),r.jsx(t,{instance:u}),r.jsx(e,{services:u.ubuntu_pro_info.services})]}):r.jsx(o,{instance:u});export{x as default};
