@@ -5,11 +5,19 @@ import type { FC } from "react";
 import { useMemo, useState } from "react";
 import { useGetSavedSearches } from "../../api";
 import SavedSearchesSidePanelList from "../SavedSearchesSidePanelList";
+import { Button } from "@canonical/react-components";
+import { useBoolean } from "usehooks-ts";
+import { createPortal } from "react-dom";
+import SavedSearchSubmissionModal from "../SavedSearchSubmissionModal";
 
 const ManageSavedSearchesSidePanel: FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
-
+  const {
+    value: isModalOpen,
+    setTrue: openModal,
+    setFalse: closeModal,
+  } = useBoolean();
   const { savedSearches, isLoadingSavedSearches } = useGetSavedSearches();
 
   const paginatedSavedSearches = useMemo(() => {
@@ -24,18 +32,34 @@ const ManageSavedSearchesSidePanel: FC = () => {
 
   return (
     <>
-      <SavedSearchesSidePanelList savedSearches={paginatedSavedSearches} />
-      <SidePanelTablePagination
-        currentPage={currentPage}
-        totalItems={savedSearches.length}
-        pageSize={pageSize}
-        paginate={(page: number) => {
-          setCurrentPage(page);
-        }}
-        setPageSize={(newPageSize: number) => {
-          setPageSize(newPageSize);
-        }}
-      />
+      <div>
+        <Button onClick={openModal}>Add new search</Button>
+        <SavedSearchesSidePanelList savedSearches={paginatedSavedSearches} />
+        <SidePanelTablePagination
+          currentPage={currentPage}
+          totalItems={savedSearches.length}
+          pageSize={pageSize}
+          paginate={(page: number) => {
+            setCurrentPage(page);
+          }}
+          setPageSize={(newPageSize: number) => {
+            setPageSize(newPageSize);
+          }}
+        />
+      </div>
+      {isModalOpen &&
+        createPortal(
+          <SavedSearchSubmissionModal
+            action="add"
+            handleClose={closeModal}
+            savedSearch={{
+              name: "",
+              search: "",
+              title: "",
+            }}
+          />,
+          document.body,
+        )}
     </>
   );
 };

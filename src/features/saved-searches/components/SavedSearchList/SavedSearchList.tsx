@@ -10,11 +10,13 @@ import ManageSavedSearchesSidePanel from "../ManageSavedSeachesSidePanel";
 interface SavedSearchListProps {
   readonly onSavedSearchClick: (search: SavedSearch) => void;
   readonly savedSearches: SavedSearch[];
+  readonly onManageSearches: () => void;
 }
 
 const SavedSearchList: FC<SavedSearchListProps> = ({
   onSavedSearchClick,
   savedSearches,
+  onManageSearches,
 }) => {
   const { setSidePanelContent } = useSidePanel();
 
@@ -23,6 +25,7 @@ const SavedSearchList: FC<SavedSearchListProps> = ({
   }
 
   const handleManageSavedSearches = () => {
+    onManageSearches();
     setSidePanelContent(
       "Manage saved searches",
       <Suspense fallback={<LoadingState />}>

@@ -1,9 +1,10 @@
-import { Editor } from "@monaco-editor/react";
+import { Editor, type Monaco } from "@monaco-editor/react";
 import classNames from "classnames";
 import type { ComponentProps, FC, ReactNode } from "react";
+import { useCallback } from "react";
+import { useTheme } from "@/context/theme";
 import LoadingState from "../layout/LoadingState";
 import classes from "./CodeEditor.module.scss";
-import { useTheme } from "@/context/theme";
 
 interface CodeEditorProps {
   readonly label: string;
@@ -17,6 +18,7 @@ interface CodeEditorProps {
   readonly defaultValue?: string;
   readonly headerContent?: ReactNode;
   readonly options?: ComponentProps<typeof Editor>["options"];
+  readonly monacoBeforeMount?: (monaco: Monaco) => void;
 }
 
 const CodeEditor: FC<CodeEditorProps> = ({
@@ -31,16 +33,24 @@ const CodeEditor: FC<CodeEditorProps> = ({
   defaultValue,
   headerContent,
   options,
+  monacoBeforeMount,
 }) => {
   const { isDarkMode } = useTheme();
+
+  const handleBeforeMount = useCallback(
+    (monaco: Monaco) => {
+      if (monacoBeforeMount) {
+        monacoBeforeMount(monaco);
+      }
+    },
+    [monacoBeforeMount],
+  );
 
   return (
     <div
       className={classNames(
         "p-form__group p-form-validation",
-        {
-          "is-error": error,
-        },
+        { "is-error": error },
         classes.container,
       )}
     >
@@ -69,13 +79,12 @@ const CodeEditor: FC<CodeEditorProps> = ({
           theme={isDarkMode ? "vs-dark" : "vs-light"}
           className={classNames(
             classes.highlighter,
-            {
-              [classes.error]: error,
-            },
+            { [classes.error]: error },
             className,
           )}
           value={value}
           onChange={onChange}
+          beforeMount={handleBeforeMount}
           options={{
             minimap: { enabled: false },
             renderLineHighlight: "none",

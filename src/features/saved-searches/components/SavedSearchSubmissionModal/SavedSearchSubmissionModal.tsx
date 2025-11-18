@@ -1,20 +1,22 @@
+// SavedSearchSubmissionModal.tsx
 import useDebug from "@/hooks/useDebug";
 import useNotify from "@/hooks/useNotify";
 import { getFormikError } from "@/utils/formikErrors";
-import {
-  ConfirmationModal,
-  Form,
-  Input,
-  Textarea,
-} from "@canonical/react-components";
+import { ConfirmationModal, Form, Input } from "@canonical/react-components";
 import { useFormik } from "formik";
 import type { FC } from "react";
+import { createPortal } from "react-dom";
+import { useMemo } from "react";
+
 import { useCreateSavedSearch, useEditSavedSearch } from "../../api";
 import type { SavedSearch } from "../../types";
 import { CTA_LABELS, MODAL_TITLES, NOTIFICATION_ACTIONS } from "./constants";
 import { VALIDATION_SCHEMA } from "./helpers";
 import type { FormProps } from "./types";
-import { createPortal } from "react-dom";
+import { useInstanceSearchHelpTerms } from "@/features/instances";
+import SearchQueryEditor from "@/components/filter/SearchQueryEditor";
+
+const INSTANCE_SEARCH_LANGUAGE_ID = "instance-search-query";
 
 interface SavedSearchSubmissionModalProps {
   readonly action: "add" | "edit";
@@ -33,8 +35,24 @@ const SavedSearchSubmissionModal: FC<SavedSearchSubmissionModalProps> = ({
   const debug = useDebug();
   const { createSavedSearch, isCreatingSavedSearch } = useCreateSavedSearch();
   const { editSavedSearch, isEditingSavedSearch } = useEditSavedSearch();
+  const instanceSearchHelpTerms = useInstanceSearchHelpTerms();
 
   const isSubmitting = isCreatingSavedSearch || isEditingSavedSearch;
+
+  const searchTerms = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          instanceSearchHelpTerms.flatMap(({ term }) =>
+            term
+              .split(/\s+OR\s+/i)
+              .map((part) => part.split(":")[0])
+              .filter(Boolean),
+          ),
+        ),
+      ),
+    [instanceSearchHelpTerms],
+  );
 
   const handleSubmit = async (values: FormProps) => {
     try {
@@ -74,14 +92,11 @@ const SavedSearchSubmissionModal: FC<SavedSearchSubmissionModalProps> = ({
   });
 
   return createPortal(
-    // todo change
     <ConfirmationModal
       title={MODAL_TITLES[action]}
       confirmButtonLabel={CTA_LABELS[action]}
       confirmButtonAppearance="positive"
-      confirmButtonProps={{
-        type: "submit",
-      }}
+      confirmButtonProps={{ type: "submit" }}
       onConfirm={() => {
         formik.handleSubmit();
       }}
@@ -104,11 +119,19 @@ const SavedSearchSubmissionModal: FC<SavedSearchSubmissionModalProps> = ({
           error={getFormikError(formik, "title")}
         />
 
-        <Textarea
+        <SearchQueryEditor
           label="Search query"
           required
-          {...formik.getFieldProps("search")}
+          value={formik.values.search}
+          onChange={(value) => formik.setFieldValue("search", value ?? "")}
           error={getFormikError(formik, "search")}
+          languageId={INSTANCE_SEARCH_LANGUAGE_ID}
+          terms={searchTerms}
+          options={{
+            wordWrap: "on",
+            automaticLayout: true,
+            lineNumbers: "off",
+          }}
         />
       </Form>
     </ConfirmationModal>,

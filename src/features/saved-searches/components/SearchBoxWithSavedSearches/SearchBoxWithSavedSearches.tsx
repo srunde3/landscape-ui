@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import classNames from "classnames";
 import type { FC, KeyboardEvent } from "react";
 import { useMemo, useRef, useState } from "react";
@@ -12,6 +13,10 @@ import type { SavedSearch } from "../../types";
 import classes from "./SearchBoxWithSavedSearches.module.scss";
 import usePageParams from "@/hooks/usePageParams";
 import { getFilteredSavedSearches } from "./helpers";
+import SearchQueryEditor from "@/components/filter/SearchQueryEditor";
+import { useInstanceSearchHelpTerms } from "@/features/instances";
+
+const INSTANCE_SEARCH_LANGUAGE_ID = "instance-search-query";
 
 interface SearchBoxWithSavedSearchesProps {
   readonly onHelpButtonClick: () => void;
@@ -28,6 +33,22 @@ const SearchBoxWithSavedSearches: FC<SearchBoxWithSavedSearchesProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const chipsContainerRef = useRef<HTMLDivElement>(null);
+  const instanceSearchHelpTerms = useInstanceSearchHelpTerms();
+
+  const searchTerms = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          instanceSearchHelpTerms.flatMap(({ term }) =>
+            term
+              .split(/\s+OR\s+/i)
+              .map((part) => part.split(":")[0])
+              .filter(Boolean),
+          ),
+        ),
+      ),
+    [instanceSearchHelpTerms],
+  );
 
   const handleDropdownClose = (event: MouseEvent | TouchEvent | FocusEvent) => {
     const portalElement = document.querySelector(".p-modal");
@@ -138,6 +159,22 @@ const SearchBoxWithSavedSearches: FC<SearchBoxWithSavedSearchesProps> = ({
               }}
               onKeyUp={handleKeysOnSearchBox}
             />
+            {/* <SearchQueryEditor
+              label="Search query"
+              required
+              value={inputText}
+              onChange={(inputValue) => {
+                setInputText(inputValue ?? "");
+              }}
+              // error={getFormikError(formik, "search")}
+              languageId={INSTANCE_SEARCH_LANGUAGE_ID}
+              terms={searchTerms}
+              options={{
+                wordWrap: "on",
+                automaticLayout: true,
+                lineNumbers: "off",
+              }}
+            /> */}
           </div>
         </Form>
         <SearchInfoBox onHelpButtonClick={onHelpButtonClick} />
@@ -154,6 +191,9 @@ const SearchBoxWithSavedSearches: FC<SearchBoxWithSavedSearchesProps> = ({
 
           <SavedSearchList
             onSavedSearchClick={handleSavedSearchClick}
+            onManageSearches={() => {
+              setShowDropdown(false);
+            }}
             savedSearches={filteredSearches}
           />
         </div>
