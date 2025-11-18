@@ -6,6 +6,12 @@
   padding-top: $spv--small;
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .list {
   max-height: 20rem;
   overflow-y: auto;

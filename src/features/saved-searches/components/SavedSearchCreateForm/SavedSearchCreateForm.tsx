@@ -4,7 +4,7 @@ import * as Yup from "yup";
 import { Button, Form, Input } from "@canonical/react-components";
 import useDebug from "@/hooks/useDebug";
 import useNotify from "@/hooks/useNotify";
-import { useSavedSearches } from "../../hooks";
+import { useCreateSavedSearch } from "../../api";
 import { getFormikError } from "@/utils/formikErrors";
 
 interface SavedSearchCreateFormProps {
@@ -20,9 +20,7 @@ const SavedSearchCreateForm: FC<SavedSearchCreateFormProps> = ({
 }) => {
   const debug = useDebug();
   const { notify } = useNotify();
-  const { createSavedSearchQuery } = useSavedSearches();
-
-  const { mutateAsync: createSavedSearch } = createSavedSearchQuery;
+  const { createSavedSearch } = useCreateSavedSearch();
 
   const handleSubmit = async ({ name }: { name: string }) => {
     try {
