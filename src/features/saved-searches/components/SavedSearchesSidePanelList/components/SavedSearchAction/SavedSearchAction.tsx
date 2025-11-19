@@ -21,7 +21,7 @@ const SavedSearchAction: FC<SavedSearchActionProps> = ({ savedSearch }) => {
     setTrue: openRemoveModal,
     setFalse: closeRemoveModal,
   } = useBoolean();
-
+  // TODO REMOVE
   return (
     <>
       <ListActions

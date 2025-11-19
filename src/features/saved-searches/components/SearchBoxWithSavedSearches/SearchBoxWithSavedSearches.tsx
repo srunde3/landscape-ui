@@ -159,22 +159,6 @@ const SearchBoxWithSavedSearches: FC<SearchBoxWithSavedSearchesProps> = ({
               }}
               onKeyUp={handleKeysOnSearchBox}
             />
-            {/* <SearchQueryEditor
-              label="Search query"
-              required
-              value={inputText}
-              onChange={(inputValue) => {
-                setInputText(inputValue ?? "");
-              }}
-              // error={getFormikError(formik, "search")}
-              languageId={INSTANCE_SEARCH_LANGUAGE_ID}
-              terms={searchTerms}
-              options={{
-                wordWrap: "on",
-                automaticLayout: true,
-                lineNumbers: "off",
-              }}
-            /> */}
           </div>
         </Form>
         <SearchInfoBox onHelpButtonClick={onHelpButtonClick} />
@@ -193,6 +177,9 @@ const SearchBoxWithSavedSearches: FC<SearchBoxWithSavedSearchesProps> = ({
             onSavedSearchClick={handleSavedSearchClick}
             onManageSearches={() => {
               setShowDropdown(false);
+            }}
+            onSavedSearchRemove={() => {
+              setShowDropdown(true);
             }}
             savedSearches={filteredSearches}
           />

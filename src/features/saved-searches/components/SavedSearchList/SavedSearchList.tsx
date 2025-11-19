@@ -1,22 +1,26 @@
+import LoadingState from "@/components/layout/LoadingState";
+import useSidePanel from "@/hooks/useSidePanel";
+import { Button, Col, Row, Tooltip } from "@canonical/react-components";
 import classNames from "classnames";
 import { Suspense, type FC } from "react";
-import { Button, Col, Row, Tooltip } from "@canonical/react-components";
 import type { SavedSearch } from "../../types";
-import classes from "./SavedSearchList.module.scss";
-import useSidePanel from "@/hooks/useSidePanel";
-import LoadingState from "@/components/layout/LoadingState";
 import ManageSavedSearchesSidePanel from "../ManageSavedSeachesSidePanel";
+import RemoveSavedSearchButton from "../RemoveSavedSearchButton/RemoveSavedSearchButton";
+import classes from "./SavedSearchList.module.scss";
+import EditSavedSearchButton from "../EditSavedSearchButton";
 
 interface SavedSearchListProps {
   readonly onSavedSearchClick: (search: SavedSearch) => void;
   readonly savedSearches: SavedSearch[];
   readonly onManageSearches: () => void;
+  readonly onSavedSearchRemove: () => void;
 }
 
 const SavedSearchList: FC<SavedSearchListProps> = ({
   onSavedSearchClick,
   savedSearches,
   onManageSearches,
+  onSavedSearchRemove,
 }) => {
   const { setSidePanelContent } = useSidePanel();
 
@@ -86,6 +90,13 @@ const SavedSearchList: FC<SavedSearchListProps> = ({
                   </Col>
                 </Row>
               </Button>
+              <div className={classes.actions}>
+                <EditSavedSearchButton savedSearch={savedSearch} />
+                <RemoveSavedSearchButton
+                  savedSearch={savedSearch}
+                  onSavedSearchRemove={onSavedSearchRemove}
+                />
+              </div>
             </div>
           </li>
         ))}

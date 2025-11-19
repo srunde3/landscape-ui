@@ -1,4 +1,7 @@
 import { LIST_ACTIONS_COLUMN_PROPS } from "@/components/layout/ListActions";
+import ListTitle, {
+  LIST_TITLE_COLUMN_PROPS,
+} from "@/components/layout/ListTitle";
 import TruncatedCell from "@/components/layout/TruncatedCell";
 import { useExpandableRow } from "@/hooks/useExpandableRow";
 import { ModularTable } from "@canonical/react-components";
@@ -6,11 +9,10 @@ import type { FC } from "react";
 import { useMemo } from "react";
 import type { CellProps, Column } from "react-table";
 import type { SavedSearch } from "../../types";
-import SavedSearchAction from "./components/SavedSearchAction";
+import EditSavedSearchButton from "../EditSavedSearchButton";
+import RemoveSavedSearchButton from "../RemoveSavedSearchButton";
 import { getCellProps, getRowProps } from "./helpers";
-import ListTitle, {
-  LIST_TITLE_COLUMN_PROPS,
-} from "@/components/layout/ListTitle";
+import classes from "./SavedSearchesSidePanelList.module.scss";
 
 interface SavedSearchesSidePanelListProps {
   readonly savedSearches: SavedSearch[];
@@ -49,7 +51,10 @@ const SavedSearchesSidePanelList: FC<SavedSearchesSidePanelListProps> = ({
       {
         ...LIST_ACTIONS_COLUMN_PROPS,
         Cell: ({ row }: CellProps<SavedSearch>) => (
-          <SavedSearchAction savedSearch={row.original} />
+          <div className={classes.actions}>
+            <EditSavedSearchButton savedSearch={row.original} />
+            <RemoveSavedSearchButton savedSearch={row.original} />
+          </div>
         ),
       },
     ],

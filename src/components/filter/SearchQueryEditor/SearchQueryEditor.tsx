@@ -110,7 +110,7 @@ const configureSearchLanguage = (
           detail: "Search term",
         }));
 
-        const operatorSuggestions = ["AND", "OR", "NOT"].map((op) => ({
+        const operatorSuggestions = ["AND", "NOT"].map((op) => ({
           label: op,
           kind: monaco.languages.CompletionItemKind.Operator,
           insertText: op,

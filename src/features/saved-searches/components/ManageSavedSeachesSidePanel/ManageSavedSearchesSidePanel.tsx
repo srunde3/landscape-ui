@@ -4,20 +4,12 @@ import { DEFAULT_PAGE_SIZE } from "@/libs/pageParamsManager";
 import type { FC } from "react";
 import { useMemo, useState } from "react";
 import { useGetSavedSearches } from "../../api";
+import CreateSavedSearchButton from "../CreateSavedSearchButton";
 import SavedSearchesSidePanelList from "../SavedSearchesSidePanelList";
-import { Button } from "@canonical/react-components";
-import { useBoolean } from "usehooks-ts";
-import { createPortal } from "react-dom";
-import SavedSearchSubmissionModal from "../SavedSearchSubmissionModal";
 
 const ManageSavedSearchesSidePanel: FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
-  const {
-    value: isModalOpen,
-    setTrue: openModal,
-    setFalse: closeModal,
-  } = useBoolean();
   const { savedSearches, isLoadingSavedSearches } = useGetSavedSearches();
 
   const paginatedSavedSearches = useMemo(() => {
@@ -33,7 +25,7 @@ const ManageSavedSearchesSidePanel: FC = () => {
   return (
     <>
       <div>
-        <Button onClick={openModal}>Add new search</Button>
+        <CreateSavedSearchButton />
         <SavedSearchesSidePanelList savedSearches={paginatedSavedSearches} />
         <SidePanelTablePagination
           currentPage={currentPage}
@@ -47,19 +39,6 @@ const ManageSavedSearchesSidePanel: FC = () => {
           }}
         />
       </div>
-      {isModalOpen &&
-        createPortal(
-          <SavedSearchSubmissionModal
-            action="add"
-            handleClose={closeModal}
-            savedSearch={{
-              name: "",
-              search: "",
-              title: "",
-            }}
-          />,
-          document.body,
-        )}
     </>
   );
 };

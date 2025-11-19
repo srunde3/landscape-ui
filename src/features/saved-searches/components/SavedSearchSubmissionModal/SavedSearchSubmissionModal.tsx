@@ -1,4 +1,3 @@
-// SavedSearchSubmissionModal.tsx
 import useDebug from "@/hooks/useDebug";
 import useNotify from "@/hooks/useNotify";
 import { getFormikError } from "@/utils/formikErrors";
@@ -24,7 +23,7 @@ interface SavedSearchSubmissionModalProps {
   readonly handleClose: () => void;
   readonly afterSubmit?: () => void;
 }
-
+// TODO REMOVE
 const SavedSearchSubmissionModal: FC<SavedSearchSubmissionModalProps> = ({
   action,
   savedSearch,

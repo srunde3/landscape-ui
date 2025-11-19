@@ -1,8 +1,6 @@
 import type { FC } from "react";
-import { Button } from "@canonical/react-components";
+import CreateSavedSearchButton from "../CreateSavedSearchButton";
 import classes from "./SearchPrompt.module.scss";
-import { useBoolean } from "usehooks-ts";
-import SavedSearchSubmissionModal from "../SavedSearchSubmissionModal";
 
 interface SearchPromptProps {
   readonly onSearchSave: () => void;
@@ -10,23 +8,9 @@ interface SearchPromptProps {
 }
 
 const SearchPrompt: FC<SearchPromptProps> = ({ onSearchSave, search }) => {
-  const {
-    value: showForm,
-    setTrue: openForm,
-    setFalse: closeForm,
-  } = useBoolean();
-
   return (
     <>
-      {/* {search && showForm && (
-        <SavedSearchCreateForm
-          onClose={closeForm}
-          onSearchSave={onSearchSave}
-          search={search}
-        />
-      )} */}
-
-      {search && !showForm && (
+      {search && (
         <div className={classes.container}>
           <span className={classes.prompt}>
             <span>Search for </span>
@@ -34,28 +18,14 @@ const SearchPrompt: FC<SearchPromptProps> = ({ onSearchSave, search }) => {
             <span>...</span>
           </span>
 
-          <Button
-            type="button"
+          <CreateSavedSearchButton
+            buttonLabel="Save search"
             appearance="link"
-            onClick={openForm}
             className={classes.saveButton}
-          >
-            Save search
-          </Button>
+            afterCreate={onSearchSave}
+            search={search}
+          />
         </div>
-      )}
-
-      {search && showForm && (
-        <SavedSearchSubmissionModal
-          action="add"
-          handleClose={closeForm}
-          savedSearch={{
-            search,
-            title: "",
-            name: "",
-          }}
-          afterSubmit={onSearchSave}
-        />
       )}
     </>
   );
