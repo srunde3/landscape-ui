@@ -1,8 +1,9 @@
 import type { ColumnFilterOption } from "@/components/form/ColumnFilter";
 import NoData from "@/components/layout/NoData";
 import { DETAILED_UPGRADES_VIEW_ENABLED } from "@/constants";
+import { getAlertStatus } from "@/features/alert-notifications";
 import type { Instance, InstanceWithoutRelation } from "@/types/Instance";
-import { pluralize } from "@/utils/_helpers";
+import { hasOneItem, pluralize } from "@/utils/_helpers";
 import { Icon, Tooltip } from "@canonical/react-components";
 import type { HTMLProps, ReactNode } from "react";
 import type {
@@ -13,6 +14,7 @@ import type {
   TableHeaderProps,
   TableRowProps,
 } from "react-table";
+import { ALERT_STATUSES } from "../../constants";
 import {
   getFeatures,
   hasRegularUpgrades,
@@ -20,7 +22,6 @@ import {
 } from "../../helpers";
 import classes from "./InstanceList.module.scss";
 import type { GetUpgradesResult, InstanceColumn } from "./types";
-import { ALERT_STATUSES } from "../../constants";
 
 export const getColumnFilterOptions = (
   columns: InstanceColumn[],
@@ -88,9 +89,9 @@ export const getStatusCellIconAndLabel = (
     };
   }
 
-  if (1 === filteredAlerts.length) {
+  if (hasOneItem(filteredAlerts)) {
     return {
-      icon: `${ALERT_STATUSES[filteredAlerts[0].type].icon.color ?? ALERT_STATUSES.Unknown.icon.color}`,
+      icon: getAlertStatus(filteredAlerts[0].type).icon.color,
       label: <>{filteredAlerts[0].summary}</>,
     };
   }
@@ -98,16 +99,20 @@ export const getStatusCellIconAndLabel = (
   return {
     label: (
       <span className={classes.statusContainer}>
-        {filteredAlerts.map(({ type, summary }) => (
-          <span className={classes.statusListItem} key={type}>
-            <Tooltip message={summary}>
-              <Icon
-                className="u-no-margin--left"
-                name={`${ALERT_STATUSES[type]?.icon.color ?? ALERT_STATUSES.Unknown.icon.color}`}
-              />
-            </Tooltip>
-          </span>
-        ))}
+        {filteredAlerts.map(({ type, summary }) => {
+          const alertStatus = getAlertStatus(type);
+
+          return (
+            <span className={classes.statusListItem} key={type}>
+              <Tooltip message={summary}>
+                <Icon
+                  className="u-no-margin--left"
+                  name={alertStatus.icon.color ?? alertStatus.icon.gray}
+                />
+              </Tooltip>
+            </span>
+          );
+        })}
       </span>
     ),
   };

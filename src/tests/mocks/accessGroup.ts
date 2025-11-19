@@ -1,6 +1,6 @@
 import type { AccessGroup } from "@/features/access-groups";
 
-export const accessGroups: AccessGroup[] = [
+export const accessGroups = [
   {
     name: "global",
     title: "Global access",
@@ -43,4 +43,4 @@ export const accessGroups: AccessGroup[] = [
     parent: "sub-test",
     children: "",
   },
-];
+] as const satisfies AccessGroup[];

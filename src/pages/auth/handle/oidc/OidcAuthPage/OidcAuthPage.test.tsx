@@ -1,11 +1,11 @@
-import { beforeEach, describe, expect } from "vitest";
+import { HOMEPAGE_PATH } from "@/constants";
+import type { EnvContextState } from "@/context/env";
+import type { AuthStateResponse } from "@/features/auth";
+import useEnv from "@/hooks/useEnv";
+import { authUser } from "@/tests/mocks/auth";
 import { renderWithProviders } from "@/tests/render";
 import { screen } from "@testing-library/react";
-import type { AuthStateResponse } from "@/features/auth";
-import { authUser } from "@/tests/mocks/auth";
-import { HOMEPAGE_PATH } from "@/constants";
-import useEnv from "@/hooks/useEnv";
-import type { EnvContextState } from "@/context/env";
+import { beforeEach, describe, expect } from "vitest";
 
 const redirectToExternalUrl = vi.fn();
 const navigate = vi.fn();
@@ -121,6 +121,7 @@ describe("OidcAuthPage", () => {
 
       const taskId = Number(id.substring(id.length - 1));
 
+      assert(responsesToMock[taskId]);
       mockTestParams(responsesToMock[taskId]);
 
       const { default: Component } = await import("./OidcAuthPage");

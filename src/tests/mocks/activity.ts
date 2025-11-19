@@ -1,6 +1,6 @@
 import type { Activity } from "@/features/activities";
 
-export const activities: Activity[] = [
+export const activities = [
   {
     id: 1010,
     actions: {
@@ -218,9 +218,9 @@ export const activities: Activity[] = [
     activity_status: "delivered",
     children: [],
   },
-];
+] as const satisfies Activity[];
 
-export const activityTypes: string[] = [
+export const activityTypes = [
   "ActivityGroup",
   "AddGroupMemberRequest",
   "ChangePackageProfilesRequest",
@@ -267,4 +267,4 @@ export const activityTypes: string[] = [
   "UnlockUserRequest",
   "UpgradeAllPackagesRequest",
   "UpgradeKernelPackageRequest",
-];
+] as const;
