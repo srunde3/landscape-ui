@@ -23,23 +23,21 @@ const ManageSavedSearchesSidePanel: FC = () => {
   }
 
   return (
-    <>
-      <div>
-        <CreateSavedSearchButton />
-        <SavedSearchesSidePanelList savedSearches={paginatedSavedSearches} />
-        <SidePanelTablePagination
-          currentPage={currentPage}
-          totalItems={savedSearches.length}
-          pageSize={pageSize}
-          paginate={(page: number) => {
-            setCurrentPage(page);
-          }}
-          setPageSize={(newPageSize: number) => {
-            setPageSize(newPageSize);
-          }}
-        />
-      </div>
-    </>
+    <div>
+      <CreateSavedSearchButton />
+      <SavedSearchesSidePanelList savedSearches={paginatedSavedSearches} />
+      <SidePanelTablePagination
+        currentPage={currentPage}
+        totalItems={savedSearches.length}
+        pageSize={pageSize}
+        paginate={(page: number) => {
+          setCurrentPage(page);
+        }}
+        setPageSize={(newPageSize: number) => {
+          setPageSize(newPageSize);
+        }}
+      />
+    </div>
   );
 };
 

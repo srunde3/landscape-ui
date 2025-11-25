@@ -74,10 +74,10 @@ const SavedSearchList: FC<SavedSearchListProps> = ({
                 <Row className={classes.row}>
                   <Col size={4}>
                     <Tooltip
-                      message={savedSearch.name}
+                      message={savedSearch.title}
                       positionElementClassName={classes.truncated}
                     >
-                      <span>{savedSearch.name}</span>
+                      <span>{savedSearch.title}</span>
                     </Tooltip>
                   </Col>
                   <Col size={8}>

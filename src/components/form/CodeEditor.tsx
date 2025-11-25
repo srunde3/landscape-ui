@@ -13,12 +13,14 @@ interface CodeEditorProps {
   readonly error?: string | false;
   readonly labelClassName?: string;
   readonly onChange?: (value: string | undefined) => void;
+  readonly onBlur?: () => void;
   readonly required?: boolean;
   readonly language?: string;
   readonly defaultValue?: string;
   readonly headerContent?: ReactNode;
   readonly options?: ComponentProps<typeof Editor>["options"];
   readonly monacoBeforeMount?: (monaco: Monaco) => void;
+  readonly onMount?: ComponentProps<typeof Editor>["onMount"];
 }
 
 const CodeEditor: FC<CodeEditorProps> = ({
@@ -34,6 +36,8 @@ const CodeEditor: FC<CodeEditorProps> = ({
   headerContent,
   options,
   monacoBeforeMount,
+  onMount,
+  onBlur,
 }) => {
   const { isDarkMode } = useTheme();
 
@@ -71,6 +75,12 @@ const CodeEditor: FC<CodeEditorProps> = ({
 
       <div
         className={classNames("p-form__control u-clearfix", classes.container)}
+        onBlur={(e) => {
+          // Only trigger onBlur if focus is leaving the container entirely
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+            onBlur?.();
+          }
+        }}
       >
         <Editor
           language={language}
@@ -85,6 +95,7 @@ const CodeEditor: FC<CodeEditorProps> = ({
           value={value}
           onChange={onChange}
           beforeMount={handleBeforeMount}
+          onMount={onMount}
           options={{
             minimap: { enabled: false },
             renderLineHighlight: "none",

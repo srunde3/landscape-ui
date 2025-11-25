@@ -3,12 +3,11 @@ import useDebug from "@/hooks/useDebug";
 import useNotify from "@/hooks/useNotify";
 import useSidePanel from "@/hooks/useSidePanel";
 import { Button } from "@canonical/react-components";
-import { useFormik } from "formik";
-import { Suspense, type FC } from "react";
+import { lazy, Suspense, type FC } from "react";
 import { useCreateSavedSearch } from "../../api";
 import type { FormProps } from "../SavedSearchForm";
-import SavedSearchForm from "../SavedSearchForm";
-import { VALIDATION_SCHEMA } from "../SavedSearchForm/helpers";
+
+const SavedSearchForm = lazy(async () => import("../SavedSearchForm"));
 
 interface CreateSavedSearchButtonProps {
   readonly afterCreate?: () => void;
@@ -30,39 +29,38 @@ const CreateSavedSearchButton: FC<CreateSavedSearchButtonProps> = ({
   const debug = useDebug();
   const { setSidePanelContent } = useSidePanel();
 
-  const formik = useFormik<FormProps>({
-    initialValues: {
-      title: "",
-      search,
-    },
-    validationSchema: VALIDATION_SCHEMA,
-    enableReinitialize: true,
-    onSubmit: async (values) => {
-      try {
-        await createSavedSearch({
-          title: values.title,
-          search: values.search,
-        });
+  const handleSubmit = async (values: FormProps) => {
+    try {
+      await createSavedSearch({
+        title: values.title,
+        search: values.search,
+      });
 
-        if (afterCreate) {
-          afterCreate();
-        }
-
-        notify.success({
-          title: "Saved search created",
-          message: `The saved search "${values.title}" has been created successfully.`,
-        });
-      } catch (error) {
-        debug(error);
+      if (afterCreate) {
+        afterCreate();
       }
-    },
-  });
+
+      notify.success({
+        title: "Saved search created",
+        message: `The saved search "${values.title}" has been created successfully.`,
+      });
+    } catch (error) {
+      debug(error);
+    }
+  };
 
   const handleCreateClick = () => {
     setSidePanelContent(
       "Create saved search",
       <Suspense fallback={<LoadingState />}>
-        <SavedSearchForm formik={formik} />
+        <SavedSearchForm
+          initialValues={{
+            title: "",
+            search,
+          }}
+          onSubmit={handleSubmit}
+          submitButtonText="Add saved search"
+        />
       </Suspense>,
     );
   };

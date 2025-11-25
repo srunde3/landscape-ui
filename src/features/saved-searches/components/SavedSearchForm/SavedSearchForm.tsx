@@ -1,21 +1,50 @@
 import { getFormikError } from "@/utils/formikErrors";
 import { Form, Input } from "@canonical/react-components";
-import type { FormikProps } from "formik";
+import { useFormik } from "formik";
 import type { FC } from "react";
 import { useMemo } from "react";
 import SearchQueryEditor from "@/components/filter/SearchQueryEditor";
 import { useInstanceSearchHelpTerms } from "@/features/instances";
 import type { FormProps } from "./types";
+import SidePanelFormButtons from "@/components/form/SidePanelFormButtons";
+import { VALIDATION_SCHEMA } from "./helpers/searchQuerySchema";
+import { validateSearchField } from "./helpers/searchQueryValidation";
+import { configureSearchLanguage } from "./helpers/searchQueryLanguage";
 
 const INSTANCE_SEARCH_LANGUAGE_ID = "instance-search-query";
 
 interface SavedSearchFormProps {
-  readonly formik: FormikProps<FormProps>;
+  readonly initialValues: FormProps;
+  readonly onSubmit: (values: FormProps) => Promise<void>;
+  readonly submitButtonText?: string;
 }
 
-const SavedSearchForm: FC<SavedSearchFormProps> = ({ formik }) => {
+const SavedSearchForm: FC<SavedSearchFormProps> = ({
+  initialValues,
+  onSubmit,
+  submitButtonText = "Save",
+}) => {
   const instanceSearchHelpTerms = useInstanceSearchHelpTerms();
 
+  const formik = useFormik<FormProps>({
+    initialValues,
+    validationSchema: VALIDATION_SCHEMA,
+    enableReinitialize: true,
+    onSubmit: async (values) => {
+      console.log(values, "submitting");
+
+      const strictError = validateSearchField(values.search, "strict");
+
+      if (strictError) {
+        formik.setFieldError("search", strictError);
+        formik.setFieldTouched("search", true);
+        return;
+      }
+      console.log(values, "submitting");
+      await onSubmit(values);
+    },
+  });
+  console.log(formik.errors, "errors");
   const searchTerms = useMemo(
     () =>
       Array.from(
@@ -30,6 +59,12 @@ const SavedSearchForm: FC<SavedSearchFormProps> = ({ formik }) => {
       ),
     [instanceSearchHelpTerms],
   );
+  const handleSearchBlur = () => {
+    formik.setFieldTouched("search", true, false);
+
+    const strictError = validateSearchField(formik.values.search, "strict");
+    formik.setFieldError("search", strictError);
+  };
 
   return (
     <Form
@@ -51,7 +86,14 @@ const SavedSearchForm: FC<SavedSearchFormProps> = ({ formik }) => {
         label="Search query"
         required
         value={formik.values.search}
-        onChange={(value) => formik.setFieldValue("search", value ?? "")}
+        onBlur={handleSearchBlur}
+        configureSearchLanguage={configureSearchLanguage}
+        onChange={(value) => {
+          const newValue = value ?? "";
+
+          formik.setFieldValue("search", newValue);
+          formik.setFieldTouched("search", true, false);
+        }}
         error={getFormikError(formik, "search")}
         languageId={INSTANCE_SEARCH_LANGUAGE_ID}
         terms={searchTerms}
@@ -63,6 +105,7 @@ const SavedSearchForm: FC<SavedSearchFormProps> = ({ formik }) => {
           lineNumbersMinChars: 0,
         }}
       />
+      <SidePanelFormButtons submitButtonText={submitButtonText} />
     </Form>
   );
 };
