@@ -17,22 +17,23 @@ interface SavedSearchFormProps {
   readonly initialValues: FormProps;
   readonly onSubmit: (values: FormProps) => Promise<void>;
   readonly submitButtonText?: string;
+  readonly onBackButtonPress?: () => void;
 }
 
 const SavedSearchForm: FC<SavedSearchFormProps> = ({
   initialValues,
   onSubmit,
-  submitButtonText = "Save",
+  submitButtonText = "Save changes",
+  onBackButtonPress,
 }) => {
   const instanceSearchHelpTerms = useInstanceSearchHelpTerms();
+  const isEditing = submitButtonText === "Save changes";
 
   const formik = useFormik<FormProps>({
     initialValues,
     validationSchema: VALIDATION_SCHEMA,
     enableReinitialize: true,
     onSubmit: async (values) => {
-      console.log(values, "submitting");
-
       const strictError = validateSearchField(values.search, "strict");
 
       if (strictError) {
@@ -40,11 +41,10 @@ const SavedSearchForm: FC<SavedSearchFormProps> = ({
         formik.setFieldTouched("search", true);
         return;
       }
-      console.log(values, "submitting");
       await onSubmit(values);
     },
   });
-  console.log(formik.errors, "errors");
+
   const searchTerms = useMemo(
     () =>
       Array.from(
@@ -59,6 +59,7 @@ const SavedSearchForm: FC<SavedSearchFormProps> = ({
       ),
     [instanceSearchHelpTerms],
   );
+
   const handleSearchBlur = () => {
     formik.setFieldTouched("search", true, false);
 
@@ -74,13 +75,15 @@ const SavedSearchForm: FC<SavedSearchFormProps> = ({
         formik.handleSubmit();
       }}
     >
-      <Input
-        type="text"
-        label="Title"
-        required
-        {...formik.getFieldProps("title")}
-        error={getFormikError(formik, "title")}
-      />
+      {!isEditing && (
+        <Input
+          type="text"
+          label="Title"
+          required
+          {...formik.getFieldProps("title")}
+          error={getFormikError(formik, "title")}
+        />
+      )}
 
       <SearchQueryEditor
         label="Search query"
@@ -105,7 +108,13 @@ const SavedSearchForm: FC<SavedSearchFormProps> = ({
           lineNumbersMinChars: 0,
         }}
       />
-      <SidePanelFormButtons submitButtonText={submitButtonText} />
+      <SidePanelFormButtons
+        submitButtonText={submitButtonText}
+        submitButtonLoading={formik.isSubmitting}
+        submitButtonDisabled={formik.isSubmitting}
+        hasBackButton={Boolean(onBackButtonPress)}
+        onBackButtonPress={onBackButtonPress}
+      />
     </Form>
   );
 };

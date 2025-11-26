@@ -2,15 +2,18 @@ import LoadingState from "@/components/layout/LoadingState";
 import { SidePanelTablePagination } from "@/components/layout/TablePagination";
 import { DEFAULT_PAGE_SIZE } from "@/libs/pageParamsManager";
 import type { FC } from "react";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useGetSavedSearches } from "../../api";
 import CreateSavedSearchButton from "../CreateSavedSearchButton";
 import SavedSearchesSidePanelList from "../SavedSearchesSidePanelList";
+import useSidePanel from "@/hooks/useSidePanel";
 
 const ManageSavedSearchesSidePanel: FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const { savedSearches, isLoadingSavedSearches } = useGetSavedSearches();
+
+  const { setSidePanelContent } = useSidePanel();
 
   const paginatedSavedSearches = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
@@ -24,7 +27,17 @@ const ManageSavedSearchesSidePanel: FC = () => {
 
   return (
     <div>
-      <CreateSavedSearchButton />
+      <CreateSavedSearchButton
+        onBackButtonPress={() => {
+          setSidePanelContent(
+            "Manage saved searches",
+            <Suspense fallback={<LoadingState />}>
+              <ManageSavedSearchesSidePanel />
+            </Suspense>,
+            "medium",
+          );
+        }}
+      />
       <SavedSearchesSidePanelList savedSearches={paginatedSavedSearches} />
       <SidePanelTablePagination
         currentPage={currentPage}

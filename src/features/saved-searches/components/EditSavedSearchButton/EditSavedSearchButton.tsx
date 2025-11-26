@@ -2,27 +2,29 @@ import LoadingState from "@/components/layout/LoadingState";
 import useDebug from "@/hooks/useDebug";
 import useNotify from "@/hooks/useNotify";
 import useSidePanel from "@/hooks/useSidePanel";
-import { Button, Icon } from "@canonical/react-components";
+import { Button, Icon, Tooltip } from "@canonical/react-components";
 import { lazy, Suspense, type FC } from "react";
 import { useEditSavedSearch } from "../../api";
 import type { SavedSearch } from "../../types";
 import type { FormProps } from "../SavedSearchForm";
+import classes from "./EditSavedSearchButton.module.scss";
+import classNames from "classnames";
 
 const SavedSearchForm = lazy(async () => import("../SavedSearchForm"));
 
 interface EditSavedSearchButtonProps {
   readonly savedSearch: SavedSearch;
-  readonly onSavedSearchEdit?: () => void;
+  readonly onBackButtonPress?: () => void;
 }
 
 const EditSavedSearchButton: FC<EditSavedSearchButtonProps> = ({
   savedSearch,
-  onSavedSearchEdit,
+  onBackButtonPress,
 }) => {
   const { editSavedSearch } = useEditSavedSearch();
   const { notify } = useNotify();
   const debug = useDebug();
-  const { setSidePanelContent } = useSidePanel();
+  const { setSidePanelContent, closeSidePanel } = useSidePanel();
 
   const handleSubmit = async (values: FormProps) => {
     try {
@@ -32,9 +34,7 @@ const EditSavedSearchButton: FC<EditSavedSearchButtonProps> = ({
         search: values.search,
       });
 
-      if (onSavedSearchEdit) {
-        onSavedSearchEdit();
-      }
+      closeSidePanel();
 
       notify.success({
         title: "Saved search updated",
@@ -47,7 +47,7 @@ const EditSavedSearchButton: FC<EditSavedSearchButtonProps> = ({
 
   const handleEditClick = () => {
     setSidePanelContent(
-      "Edit saved search",
+      `Edit "${savedSearch.title}" saved search`,
       <Suspense fallback={<LoadingState />}>
         <SavedSearchForm
           initialValues={{
@@ -56,20 +56,26 @@ const EditSavedSearchButton: FC<EditSavedSearchButtonProps> = ({
           }}
           onSubmit={handleSubmit}
           submitButtonText="Save changes"
+          onBackButtonPress={onBackButtonPress}
         />
       </Suspense>,
     );
   };
 
   return (
-    <Button
-      type="button"
-      appearance="base"
-      onClick={handleEditClick}
-      className="has-icon u-no-margin--bottom u-no-padding--bottom u-no-padding--top u-no-margin--right"
-    >
-      <Icon name="edit" />
-    </Button>
+    <Tooltip message="Edit" className={classes.tooltipPositionElement}>
+      <Button
+        type="button"
+        appearance="base"
+        onClick={handleEditClick}
+        className={classNames(
+          "has-icon u-no-margin--bottom u-no-padding--bottom u-no-padding--top u-no-margin--right",
+          classes.button,
+        )}
+      >
+        <Icon name="edit" />
+      </Button>
+    </Tooltip>
   );
 };
 

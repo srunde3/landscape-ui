@@ -15,19 +15,21 @@ interface CreateSavedSearchButtonProps {
   readonly className?: string;
   readonly buttonLabel?: string;
   readonly search?: string;
+  readonly onBackButtonPress?: () => void;
 }
 
 const CreateSavedSearchButton: FC<CreateSavedSearchButtonProps> = ({
   afterCreate,
   appearance = "secondary",
-  buttonLabel = "Add saved search",
+  buttonLabel = "Create saved search",
   search = "",
   className,
+  onBackButtonPress,
 }) => {
   const { createSavedSearch } = useCreateSavedSearch();
   const { notify } = useNotify();
   const debug = useDebug();
-  const { setSidePanelContent } = useSidePanel();
+  const { setSidePanelContent, closeSidePanel } = useSidePanel();
 
   const handleSubmit = async (values: FormProps) => {
     try {
@@ -35,6 +37,8 @@ const CreateSavedSearchButton: FC<CreateSavedSearchButtonProps> = ({
         title: values.title,
         search: values.search,
       });
+
+      closeSidePanel();
 
       if (afterCreate) {
         afterCreate();
@@ -59,7 +63,8 @@ const CreateSavedSearchButton: FC<CreateSavedSearchButtonProps> = ({
             search,
           }}
           onSubmit={handleSubmit}
-          submitButtonText="Add saved search"
+          submitButtonText="Create saved search"
+          onBackButtonPress={onBackButtonPress}
         />
       </Suspense>,
     );

@@ -1,4 +1,9 @@
-import { ConfirmationButton, Icon, ICONS } from "@canonical/react-components";
+import {
+  ConfirmationButton,
+  Icon,
+  ICONS,
+  Tooltip,
+} from "@canonical/react-components";
 import type { FC } from "react";
 import { useRemoveSavedSearch } from "../../api";
 import useNotify from "@/hooks/useNotify";
@@ -21,6 +26,7 @@ const RemoveSavedSearchButton: FC<RemoveSavedSearchButtonProps> = ({
   const handleSavedSearchRemove = async (name: string) => {
     try {
       await removeSavedSearch({ name });
+
       if (onSavedSearchRemove) {
         onSavedSearchRemove();
       }
@@ -43,7 +49,7 @@ const RemoveSavedSearchButton: FC<RemoveSavedSearchButtonProps> = ({
         title: "Remove saved search",
         children: (
           <p>
-            This will remove the saved search &quot;{savedSearch.name}
+            This will remove the saved search &quot;{savedSearch.title}
             &quot;.
           </p>
         ),
@@ -54,7 +60,9 @@ const RemoveSavedSearchButton: FC<RemoveSavedSearchButtonProps> = ({
         onConfirm: () => handleSavedSearchRemove(savedSearch.name),
       }}
     >
-      <Icon name={ICONS.delete} />
+      <Tooltip message="Remove">
+        <Icon name={ICONS.delete} />
+      </Tooltip>
     </ConfirmationButton>
   );
 };

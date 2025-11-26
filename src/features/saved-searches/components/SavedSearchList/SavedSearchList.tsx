@@ -5,9 +5,8 @@ import classNames from "classnames";
 import { Suspense, type FC } from "react";
 import type { SavedSearch } from "../../types";
 import ManageSavedSearchesSidePanel from "../ManageSavedSeachesSidePanel";
-import RemoveSavedSearchButton from "../RemoveSavedSearchButton/RemoveSavedSearchButton";
 import classes from "./SavedSearchList.module.scss";
-import EditSavedSearchButton from "../EditSavedSearchButton";
+import SavedSearchActions from "../SavedSearchActions";
 
 interface SavedSearchListProps {
   readonly onSavedSearchClick: (search: SavedSearch) => void;
@@ -91,8 +90,7 @@ const SavedSearchList: FC<SavedSearchListProps> = ({
                 </Row>
               </Button>
               <div className={classes.actions}>
-                <EditSavedSearchButton savedSearch={savedSearch} />
-                <RemoveSavedSearchButton
+                <SavedSearchActions
                   savedSearch={savedSearch}
                   onSavedSearchRemove={onSavedSearchRemove}
                 />
